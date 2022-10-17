@@ -1,14 +1,7 @@
-チュートリアル
+# 読む順番
 
-チュートリアルの流れとしては，
+[1. ローカル上での操作](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%AB%E4%B8%8A%E3%81%A7%E3%81%AE%E6%93%8D%E4%BD%9C)
 
-1. ブラウザ上での環境構築
+[2. 環境構築～Client側ファイル編集編～](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/Client%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%EF%BD%9E%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E7%B7%A8%E9%9B%86%E7%B7%A8%EF%BD%9E)
 
-2.　ローカルのClient側の環境構築
-Client: Webページ上で動作する方
-
-3. Client側のコード
-
-4. Functions側の環境構築
-
-5. Functions側のコード
+[3. クライアント側でのコード](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/Client%E5%81%B4%E3%81%AE%E3%82%B3%E3%83%BC%E3%83%89)
