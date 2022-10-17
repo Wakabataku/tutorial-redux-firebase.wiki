@@ -171,6 +171,6 @@ firebase.json
 ![firebase hosting](https://drive.google.com/uc?id=1flTa2zkttmS2ug2YSzvG-lRzEYIzx_lq&.png)
 
 
-
+次，[Client側のコード](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/Client%E5%81%B4%E3%81%AE%E3%82%B3%E3%83%BC%E3%83%89)
 
 
