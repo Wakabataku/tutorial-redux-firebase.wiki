@@ -134,5 +134,73 @@ const BookSearchFormWrapper = styled.div`
 export default BookSearchForm
 ```
 
-違うところを観察しよう．まず，reactからuseStateをimportしている．BookSearchForm関数内では，onChange関数が増え，returnにinputタグが含まれている．
+主な相違点としては，reactからuseStateをimportしている点と，BookSearchForm関数内において，onChange関数が増え，returnにinputタグが含まれているという点．
+画面上では，検索フォームのようなコンポーネントが新たに出現していると思う．
+
+また，F12キーを押して，デバッグウィンドウを開いた状態で，検索フォーム上で文字やら何やらを入力してみる．そうすると，1文字打つごとにログに出力されていることがわかる．まさに，onChangeが起きている．inputの毎度の変化を
+
+`<input type="text" onChange={(e) => onChange(e)}/>`
+
+として，変数eをonChange関数にわたして，`e.target.value`をログに出力しているため，毎回の変化が，目で見てわかるようになっている．
+ちなみに，onClickやonChangeはデフォルトで備わっている機能であり，引数に渡されるeの内容も基本的に決められている．誤解を恐れずにいえば，inputタグにおいて，値のstring情報がすでに内包されているオブジェクトを引数として，持つことができるということ．ここらへんは，使い続けないとわからないと思うので，今は理解しなくても大丈夫．
+setWordの解説は次の節で行う．
+
+![onChangeEvent](https://drive.google.com/uc?id=1BEVKVMMBYDZuCHPEVGOaTs--qoVI6mGq&.png)
+
+
+# ボタンと検索フォームのatoms化
+
+ここから，ボタンと検索フォームを使いまわしできるように，atoms化する．これを行うことで，クリックされたら何か関数を起動するボタン，文字が入力されるたびに何か関数を起動するフォームなどのように，普遍化して使いまわすことができる．「何か関数」の関数は引数として渡してあげればよい．
+
+src/components/atoms/Button.tsx, SearchForms.tsxを作成．
+
+```
+Button.tsx
+
+import React from "react"
+import styled from "styled-components"
+
+const Button: React.FC<{
+  props: {
+    onClick: () => void
+    text: string
+  }
+}> = ({ props }) => {
+  return (
+    <ButtonWrapper>
+      <div className="el_Btn">
+        <a onClick={props.onClick}>{props.text}</a>
+      </div>
+    </ButtonWrapper>
+  )
+}
+
+const ButtonWrapper = styled.div`
+  width: fit-content;
+  & {
+    .el_Btn {
+      border: 1.5px solid #333;
+    }
+    .el_Btn a {
+      margin: 0 auto;
+      text-align: center;
+      padding: 5px 15px;
+      width: 100px;
+      max-width: 100%;
+      color: #333;
+      font-size: 14px;
+      font-weight: 500;
+    }
+  }
+`
+
+export default Button
+```
+
+```
+SearchForm.tsx
+
+
+
+
 
