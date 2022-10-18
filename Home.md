@@ -5,3 +5,5 @@
 [2. 環境構築～Client側ファイル編集編～](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/Client%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%EF%BD%9E%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E7%B7%A8%E9%9B%86%E7%B7%A8%EF%BD%9E)
 
 [3. storeの追加とコンポーネント微追加](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/store%E3%81%AE%E8%BF%BD%E5%8A%A0%E3%81%A8%E3%82%B3%E3%83%B3%E3%83%9D%E3%83%BC%E3%83%8D%E3%83%B3%E3%83%88%E5%BE%AE%E8%BF%BD%E5%8A%A0)
+
+[4. atomicデザインに沿ったコンポーネント追加](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/atomic%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3%E3%81%AB%E6%B2%BF%E3%81%A3%E3%81%9F%E3%82%B3%E3%83%B3%E3%83%9D%E3%83%BC%E3%83%8D%E3%83%B3%E3%83%88%E8%BF%BD%E5%8A%A0)
