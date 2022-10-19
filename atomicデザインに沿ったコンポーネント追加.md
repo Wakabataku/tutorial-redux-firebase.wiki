@@ -200,6 +200,124 @@ export default Button
 ```
 SearchForm.tsx
 
+import React from "react"
+import styled from "styled-components"
+
+const SearchForm: React.FC<{
+  props: {
+    onChange: (word: string) => void
+  }
+}> = ({ props }) => {
+  return (
+    <SearchFormWrapper>
+      <div className="el_searchForm">
+        <input type="text" onChange={(e) => props.onChange(e.target.value)} />
+      </div>
+    </SearchFormWrapper>
+  )
+}
+
+const SearchFormWrapper = styled.div`
+  width: fit-content;
+`
+
+export default SearchForm
+
+```
+
+```
+BookSearchForm.tsx
+
+import React, { useState } from "react"
+import styled from "styled-components"
+
+import Button from "../atoms/Button"
+import SearchForm from "../atoms/SearchForm"
+
+const BookSearchForm: React.FC = () => {
+  const [word, setWord] = useState<string>("")
+
+  const onClick = () => {
+    console.log("clicked!!")
+  }
+
+  const onChange = (word: string) => {
+    setWord(word)
+    console.log(word)
+  }
+
+  return (
+    <BookSearchFormWrapper>
+      <SearchForm props={{ onChange: (word) => onChange(word) }} />
+      <Button
+        props={{
+          text: "検索",
+          onClick: () => onClick(),
+        }}
+      />
+    </BookSearchFormWrapper>
+  )
+}
+
+const BookSearchFormWrapper = styled.div``
+
+export default BookSearchForm
+```
+
+ButtonとSearchFormコンポーネントをatoms化することにより，o/BookSearchFormが簡素になったことがわかる．また，以降atomsコンポーネントはa/，organismsコンポーネントはo/というような表記であらわす．
+
+次に，`[word setWord] = useState()`について説明するため，Buttonをクリックしたときの関数であるBookSearchForm内のonClickを修正する．
+
+```
+BookSearchForm.tsx
+
+import React, { useState } from "react"
+import styled from "styled-components"
+
+import Button from "../atoms/Button"
+import SearchForm from "../atoms/SearchForm"
+
+const BookSearchForm: React.FC = () => {
+  // useState関数はreactにもとから備わっている関数で，
+  // 変数と変数のような関数を定義できる
+  // 変数はconstとあるように変更はできないが，変数のような関数（今回はsetWord）を
+  // 用いて，値を更新できる
+  const [word, setWord] = useState<string>("")
+
+  const onClick = () => {
+    console.log(word + "で検索!")
+  }
+
+  const onChange = (word: string) => {
+    // ここでsetWordを用いてwordを更新している
+    setWord(word)
+    console.log(word)
+  }
+
+  return (
+    <BookSearchFormWrapper>
+      <SearchForm props={{ onChange: (word) => onChange(word) }} />
+      <Button
+        props={{
+          text: "検索",
+          onClick: () => onClick(),
+        }}
+      />
+    </BookSearchFormWrapper>
+  )
+}
+
+const BookSearchFormWrapper = styled.div``
+
+export default BookSearchForm
+```
+
+onClickのログ出力にwordを用いた．これにより，検索ボタンをクリックすると，「〇〇で検索!」というログが出力される．
+これは，onChangeで変数の値を更新して，onClickで変数を出力するという役割の分担ができている．
+また，ButtonとSearchFormがatomsでコンポーネント化されているため，あらゆる関数を与えることができる．
+これは，a/Button.tsx, SearchForm.tsx内ではデザインを定義し，機能はその上の階層で行うという責任の切り分けにつながる．
+
+#  
 
 
 
