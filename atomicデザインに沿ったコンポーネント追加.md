@@ -328,9 +328,113 @@ export default BookSearchForm
 
 atoms：基本的なデザインと機能担う．機能となる関数は，atoms内で規定せず，引数として受け取るのが望ましい．
 　
-molecules: atomsを2~3含んだコンポーネントである．連結して機能するatomsなどをuseStateなどで，つないだりする．先ほどBookSearchFormはmoleculesということ．
+molecules: atomsを2~3含んだコンポーネントである．連結して機能するatomsなどをuseStateなどで，つないだりする．先ほどBookSearchFormはmoleculesということになる．
 
-organisms: 
+organisms: 主にstoreとのやりとりを担う．これは，後ほど扱う．
+
+　src/components/molecules/InputForms.tsxの作成とBookSearchForm.tsxの修正．
+
+```
+InputForm.tsx
+
+import React, { useState } from "react"
+import styled from "styled-components"
+
+import Button from "../atoms/Button"
+import SearchForm from "../atoms/SearchForm"
+
+const InputForm: React.FC<{
+  props: {
+    // 引数にはonSubmitボタンをとっている
+    // これは，クリックしたときの処理がstore操作に影響することを想定しているため
+    // 検索フォームがあって，ボタンをクリックしたら，何か処理を行うというのは定番であるため，
+    // 何か処理する関数というのをonSubmitで使用する
+    onSubmit: (word: string) => void
+  }
+}> = ({ props }) => {
+  // useStateをBookSearchFormではなく，molecules/InputFormに移した．
+  // moleculesはuseStateなどを使って，atomsコンポーネントつなぐ役割を果たすため
+  const [word, setWord] = useState<string>("")
+
+  return (
+    <InputFormWrapper>
+      <div className="bl_input">
+        <p>書籍検索</p>
+        <div className="el_searchFormWrapper">
+          <SearchForm
+            props={{
+              onChange: (word: string) => setWord(word),
+            }}
+          />
+        </div>
+        <div className="el_buttonWrapper">
+          <Button
+            props={{
+              // ボタンをクリックした後の処理がSearchFormでsetWordされたワードをつかって，
+              // 何か処理するという流れになっている
+              onClick: () => props.onSubmit(word),
+              text: "検索",
+            }}
+          />
+        </div>
+      </div>
+    </InputFormWrapper>
+  )
+}
+
+const InputFormWrapper = styled.div`
+  width: fit-content;
+  & {
+    .el_searchFormWrapper {
+      display: inline-block;
+    }
+
+    .el_buttonWrapper {
+      display: inline-block;
+    }
+  }
+`
+
+export default InputForm
+```
+
+```
+BookSearchForm.tsx
+
+import React from "react"
+import styled from "styled-components"
+
+import InputForm from "../molecules/InputForms"
+
+const BookSearchForm: React.FC = () => {
+  // molecules/InputFormにuseStateの役割を任せたため，
+  // 関数内がすっきりした
+
+  // ただ，クリックした後の処理はorganisms側で対応する．
+  // なぜなら，まだ実装していないが，クリック後の処理はstore操作を想定しているため
+  const onClick = (word: string) => {
+    console.log(word + "で検索!")
+  }
+
+  return (
+    <BookSearchFormWrapper>
+      <InputForm props={{ onSubmit: (word) => onClick(word) }} />
+    </BookSearchFormWrapper>
+  )
+}
+
+const BookSearchFormWrapper = styled.div``
+
+export default BookSearchForm
+```
+
+　InputSearchFormにuseState，検索フォームに入力される単語を逐次更新していく役割，を委任したため，BookSearchFormがすっきりした．
+
+
+　ここまでのコンポーネントの役割を整理すると
+
+organisms/BOokSearchForm: 検索フォームをクリックした後の処理を規定．
+molecules/
 
 
 
