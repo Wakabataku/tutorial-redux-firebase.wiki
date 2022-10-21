@@ -622,7 +622,7 @@ export default SearchForm
 
 以上で，終了．お疲れさまでした．
 
-次，製作中．
+次，[Redux本番とコンポーネント応用編](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/Redux%E6%9C%AC%E7%95%AA%E3%81%A8%E3%82%B3%E3%83%B3%E3%83%9D%E3%83%BC%E3%83%8D%E3%83%B3%E3%83%88%E5%BF%9C%E7%94%A8%E7%B7%A8)．
 
 
 
