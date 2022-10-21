@@ -428,13 +428,202 @@ const BookSearchFormWrapper = styled.div``
 export default BookSearchForm
 ```
 
-　InputSearchFormにuseState，検索フォームに入力される単語を逐次更新していく役割，を委任したため，BookSearchFormがすっきりした．
+　InputSearchFormにuseState，検索フォームに入力される単語を逐次更新していく役割，を委任したため，BookSearchFormがすっきりした．ここまでのコンポーネントの役割を整理すると
+
+organisms/BookSearchForm: 検索フォームをクリックした後の処理を規定
+
+molecules/InputSearchForm: 検索フォームに入力される文字列を取得
+
+atoms/Button, SearchForm: 基本デザイン
 
 
-　ここまでのコンポーネントの役割を整理すると
+# 上位コンポーネントからのデザイン操作
 
-organisms/BOokSearchForm: 検索フォームをクリックした後の処理を規定．
-molecules/
+atomicデザインは各コンポーネントでデザインを規定しているが，まったく同じデザインではなく，少し異なるデザインに変えて使いまわしたいということがある．
+そこで，moleculesとatomsでは，より上位のコンポーネントからデザイン操作できるように，classNameを引数にとるとよい(moleculesは絶対ではない)．
+
+
+まずは，Buttonについて変更する．また，新しいファイルsrc/lib/addClass.tsを作成する．
+
+```
+addClass.ts
+
+// 特に解説なし
+// わからないかもしれないけど，とりあえず作成して使っていこう
+export const addClass = (
+  existClassName: string,
+  newClassName: string | undefined
+): string => {
+  return newClassName ? newClassName + " " + existClassName : existClassName
+}
+```
+
+```
+Button.tsx
+
+import React from "react"
+import styled from "styled-components"
+
+import { addClass } from "../../lib/addClass"
+
+const Button: React.FC<{
+  props: {
+    onClick: () => void
+    text: string
+    className?: string
+  }
+}> = ({ props }) => {
+  const className = addClass("el_Btn", props.className)
+  return (
+    <ButtonWrapper>
+      <div className={className}>
+        <a onClick={props.onClick}>{props.text}</a>
+      </div>
+    </ButtonWrapper>
+  )
+}
+
+const ButtonWrapper = styled.div`
+  width: fit-content;
+  & {
+    .el_Btn {
+      border: 1.5px solid #333;
+    }
+    .el_Btn a {
+      margin: 0 auto;
+      text-align: center;
+      padding: 5px 15px;
+      width: 100px;
+      max-width: 100%;
+      color: #333;
+      font-size: 14px;
+      font-weight: 500;
+    }
+  }
+`
+
+export default Button
+```
+
+これによりButton.tsxのデザインを外から変更できるようになった．
+例えば，InputForm.tsxを以下のように修正すると検索ボタンの中身が変化する．
+
+```
+InputForm.tsx
+
+import React, { useState } from "react"
+import styled from "styled-components"
+
+import Button from "../atoms/Button"
+import SearchForm from "../atoms/SearchForm"
+
+const InputForm: React.FC<{
+  props: {
+    // 引数にはonSubmitボタンをとっている
+    // これは，クリックしたときの処理がstore操作に影響することを想定しているため
+    // 検索フォームがあって，ボタンをクリックしたら，何か処理を行うというのは定番であるため，
+    // 何か処理する関数というのをonSubmitで使用する
+    onSubmit: (word: string) => void
+  }
+}> = ({ props }) => {
+  // useStateをBookSearchFormではなく，molecules/InputFormに移した．
+  // moleculesはuseStateなどを使って，atomsコンポーネントつなぐ役割を果たすため
+  const [word, setWord] = useState<string>("")
+
+  return (
+    <InputFormWrapper>
+      <div className="bl_input">
+        <p>書籍検索</p>
+        <div className="el_searchFormWrapper">
+          <SearchForm
+            props={{
+              onChange: (word: string) => setWord(word),
+            }}
+          />
+        </div>
+        <div className="el_buttonWrapper">
+          <Button
+            props={{
+              // ボタンをクリックした後の処理がSearchFormでsetWordされたワードをつかって，
+              // 何か処理するという流れになっている
+              onClick: () => props.onSubmit(word),
+              text: "検索",
+              className: "el_submitBtn",
+            }}
+          />
+        </div>
+      </div>
+    </InputFormWrapper>
+  )
+}
+
+const InputFormWrapper = styled.div`
+  width: fit-content;
+  & {
+    .el_searchFormWrapper {
+      display: inline-block;
+    }
+
+    .el_buttonWrapper {
+      display: inline-block;
+    }
+
+    .el_submitBtn {
+      a {
+        color: #fff;
+        font-weight: 900;
+      }
+      background-color: red;
+      cursor: pointer;
+    }
+  }
+`
+
+export default InputForm
+```
+
+違いは，el_submitBtnを追加して，デザインをInputFormWrapper内で規定したことだ．
+この中身の書き方とかは，自分も調べながらなので，正直教えることは難しい．
+「css 色の変え方」とか「css 横並びのさせ方」などの毎回ググりながらやっていることのが現状．
+
+以上を確認出来たら，`.el_submitBtn`のcursor以外は削除しよう．
+同じようにSearchFormも引数にクラス名をとれるようにする．
+
+```
+SearchForm.tsx
+
+import React from "react"
+import styled from "styled-components"
+
+import { addClass } from "../../lib/addClass"
+
+const SearchForm: React.FC<{
+  props: {
+    onChange: (word: string) => void
+    className?: string
+  }
+}> = ({ props }) => {
+  const className = addClass("el_searchForm", props.className)
+  return (
+    <SearchFormWrapper>
+      <div className={className}>
+        <input type="text" onChange={(e) => props.onChange(e.target.value)} />
+      </div>
+    </SearchFormWrapper>
+  )
+}
+
+const SearchFormWrapper = styled.div`
+  width: fit-content;
+`
+
+export default SearchForm
+```
+
+以上で，終了．お疲れさまでした．
+
+次，製作中．
+
 
 
 
