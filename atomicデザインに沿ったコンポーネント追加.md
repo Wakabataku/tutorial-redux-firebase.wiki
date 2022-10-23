@@ -622,6 +622,139 @@ export default SearchForm
 
 以上で，終了．お疲れさまでした．
 
+
+# すいません．追記させてください．
+
+以上のコンポーネントは，以下の問題があることに気付いたため，追記します．
+
+1. inputフォームが16px以下のため，iPhoneで操作したときに著しく使いにくくなる．
+2. PCでEnter, スマホで改行を押したときにも検索が行われる方が使いやすい．
+
+ということで，src/components/molecules/InputForm.tsxとatoms/SearchForm.tsxの修正版を記載するので，もう少しお付き合いを．
+
+```
+InputForm.tsx
+
+import React, { useState } from "react"
+import styled from "styled-components"
+
+import Button from "../atoms/Button"
+import SearchForm from "../atoms/SearchForm"
+
+const InputForm: React.FC<{
+  props: {
+    // 引数にはonSubmitボタンをとっている
+    // これは，クリックしたときの処理がstore操作に影響することを想定しているため
+    // 検索フォームがあって，ボタンをクリックしたら，何か処理を行うというのは定番であるため，
+    // 何か処理する関数というのをonSubmitで使用する
+    onSubmit: (word: string) => void
+  }
+}> = ({ props }) => {
+  // useStateをBookSearchFormではなく，molecules/InputFormに移した．
+  // moleculesはuseStateなどを使って，atomsコンポーネントつなぐ役割を果たすため
+  const [word, setWord] = useState<string>("")
+
+  // Enterをクリック，スマホでは改行を押下したときに検索が実行される
+  const onEnterDown = (key: string) => {
+    if (key !== "Enter") return
+    props.onSubmit(word)
+  }
+
+  return (
+    <InputFormWrapper>
+      <div className="bl_input">
+        <p>書籍検索</p>
+        <div className="el_searchFormWrapper">
+          <SearchForm
+            props={{
+              onChange: (word: string) => setWord(word),
+              // Enter押下時に発火する関数を追加
+              onKeyDown: (key) => onEnterDown(key),
+            }}
+          />
+        </div>
+        <div className="el_buttonWrapper">
+          <Button
+            props={{
+              // ボタンをクリックした後の処理がSearchFormでsetWordされたワードをつかって，
+              // 何か処理するという流れになっている
+              onClick: () => props.onSubmit(word),
+              text: "検索",
+              className: "el_submitBtn",
+            }}
+          />
+        </div>
+      </div>
+    </InputFormWrapper>
+  )
+}
+
+const InputFormWrapper = styled.div`
+  width: fit-content;
+  & {
+    .el_searchFormWrapper {
+      display: inline-block;
+    }
+
+    .el_buttonWrapper {
+      display: inline-block;
+    }
+
+    .el_submitBtn {
+      cursor: pointer;
+    }
+  }
+`
+
+export default InputForm
+
+```
+
+```
+SearchForm.tsx
+
+import React from "react"
+import styled from "styled-components"
+
+import { addClass } from "../../lib/addClass"
+
+const SearchForm: React.FC<{
+  props: {
+    onChange: (word: string) => void
+    // 引数にonKeyDownを追加
+    onKeyDown: (key: string) => void
+    className?: string
+  }
+}> = ({ props }) => {
+  const className = addClass("el_searchForm", props.className)
+  return (
+    <SearchFormWrapper>
+      <div className={className}>
+        <input
+          type="text"
+          onChange={(e) => props.onChange(e.target.value)}
+          // onKeyDownを追加
+          onKeyDown={(e) => props.onKeyDown(e.key)}
+        />
+      </div>
+    </SearchFormWrapper>
+  )
+}
+
+const SearchFormWrapper = styled.div`
+  width: fit-content;
+  & {
+    input {
+      font-size: 16px;
+    }
+  }
+`
+
+export default SearchForm
+```
+
+以上！お疲れさまでした！
+
 次，[Redux本番とコンポーネント応用編](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/Redux%E6%9C%AC%E7%95%AA%E3%81%A8%E3%82%B3%E3%83%B3%E3%83%9D%E3%83%BC%E3%83%8D%E3%83%B3%E3%83%88%E5%BF%9C%E7%94%A8%E7%B7%A8)．
 
 
