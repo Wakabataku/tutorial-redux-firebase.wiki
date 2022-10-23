@@ -219,9 +219,244 @@ export default BookSearchForm
 
 # storeデータ表示するためのコンポーネント作成
 
-データが更新されても，それを表示するコンポーネントがなければ，意味がないため，それを作る．今回も例のごとく，atomicデザインに沿ってつくるわけだが，最初はなれていないため，organismsからつくるのがよい．ということで，src/components/organisms/BookDisplay.tsxを作成．
+データが更新されても，それを表示するコンポーネントがなければ，意味がないため，それを作る．今回はいきなりatomicデザインで作成する．ということで，src/components/organisms/BookResults.tsxを作成．
 
-F1を押して，new fileと入力してからファイルを作成すること．
+F1を押して，new fileと入力してからファイルを作成する．
 
-作成中．
+```
+BookResults.tsx
+
+import React from "react"
+import styled from "styled-components"
+import { useAppSelector } from "../../store/store"
+
+import BookMedia from "../molecules/BookMedia"
+
+const BookResults: React.FC = () => {
+  const books = useAppSelector((state) => state.book.books)
+  // books.itemsからidを取り除いたvolumeInfoだけを抜き出すことができる
+  // そのため，volumeInfoはVolumeInfo[]型である
+  const volumeInfo = books.items.map((item) => item.volumeInfo)
+
+  return (
+    <BookResultsWrapper>
+      {/* volumeInfoは配列なので，mapで一つ一つにアクセスし，それぞれのvolumeInfoを<BookMedia>に渡している */}
+      {volumeInfo.map((item, index) => {
+        // Google APIから送られてくるvolumeInfoにはimageLinksのない書籍もあるため，その場合にはNo Imageの画像を出力するように設定
+        const imgUrl =
+          // imageLinksプロパティがvolumeInfoに含まれていれば,そのままvolumeInfo.imageLinks.thumbnailを表示し，
+          // 含まれていなければ，No Imageが保存されているURLを使って，No Image画像を表示する
+          "imageLinks" in item
+            ? item.imageLinks.thumbnail
+            : "https://drive.google.com/uc?id=1zuqJ4kYNcO5dijGJO8GHOszGBLhjUxdo&.png"
+        return (
+          <div key={index} className="el_bookMediaWrapper">
+            <BookMedia
+              props={{
+                volumeInfo: item,
+                imgUrl: imgUrl,
+              }}
+            />
+          </div>
+        )
+      })}
+    </BookResultsWrapper>
+  )
+}
+
+export default BookResults
+
+const BookResultsWrapper = styled.div``
+```
+
+```
+BookMedia.tsx
+
+import React from "react"
+import styled from "styled-components"
+
+import { VolumeInfo } from "../../store/bookSlice"
+import BookInfo from "../atoms/BookInfo"
+
+const BookMedia: React.FC<{
+  props: {
+    volumeInfo: VolumeInfo
+    imgUrl: string
+  }
+}> = ({ props }) => {
+  return (
+    <BookMediaWrapper>
+      <div className="el_bookMedia">
+        <div className="el_bookImgWrapper">
+          <img src={props.imgUrl} />
+        </div>
+        <div className="el_bookList">
+          {/* 書籍の詳細を表示するatomsコンポーネント */}
+          <BookInfo
+            props={{
+              volumeInfo: props.volumeInfo,
+            }}
+          />
+        </div>
+      </div>
+    </BookMediaWrapper>
+  )
+}
+
+export default BookMedia
+
+const BookMediaWrapper = styled.div`
+  & {
+    .el_bookMedia {
+      width: 100%;
+      margin: 0 -100%;
+      border-top: 1px solid #ddd;
+      padding: 40px 100%;
+    }
+    .el_bookImgWrapper {
+      & > img {
+        max-width: 150px;
+      }
+      display: inline-block;
+      width: fit-content;
+      padding-right: 80px;
+    }
+    .el_bookList {
+      display: inline-block;
+      vertical-align: top;
+      max-width: 50%;
+    }
+  }
+`
+```
+
+```
+BookInfo.tsx
+
+import React from "react"
+import styled from "styled-components"
+
+import { VolumeInfo } from "../../store/bookSlice"
+
+const BookInfo: React.FC<{
+  props: {
+    volumeInfo: VolumeInfo
+  }
+}> = ({ props }) => {
+  return (
+    <BookInfoWrapper>
+      <p>【書籍名】</p>
+      <div className="el_bookInfo">
+        <p>{props.volumeInfo.title}</p>
+        <p>{props.volumeInfo.subtitle}</p>
+      </div>
+      <p>【概要】</p>
+      <div>
+        <a>{props.volumeInfo.description}</a>
+      </div>
+    </BookInfoWrapper>
+  )
+}
+
+export default BookInfo
+
+const BookInfoWrapper = styled.div``
+```
+
+この状態で，`npm run start`して，localhostに接続し，キーワード検索すると，下記のような画面になると思う．
+
+![BookResults](https://drive.google.com/uc?id=1GWToYfB-OHSa1k6xmU4S516mRzqvpy92&.png)
+
+
+# モーダルの表示
+
+表示された書籍結果の中から，一つ選択し，自分のデータベースへ送信する機能をつけるために，まず，書籍をクリックしたときに確認として表示されるモーダルウィンドウを作成する．
+
+まずは，モーダルの基礎となるコンポーネントatoms/Modal.tsxを追加する．ただし，このコンポーネントは自分もう深く理解していないため，脳死でコピペしよう．
+
+```
+Modal.tsx
+
+import React, { useRef, useEffect } from "react"
+import styled from "styled-components"
+
+const Modal: React.FC<{
+  props: {
+    component: JSX.Element
+    onClickOutArea: () => void
+  }
+}> = ({ props }) => {
+  const insideRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    //対象の要素を取得
+    const el = insideRef.current
+
+    //対象の要素がなければ何もしない
+    if (!el) return
+
+    //クリックした時に実行する関数
+    const hundleClickOutside = (e: MouseEvent) => {
+      if (!el?.contains(e.target as Node)) {
+        //ここに外側をクリックしたときの処理
+        console.log("外側をクリック")
+        props.onClickOutArea()
+      }
+      //   else {
+      //     //ここに内側をクリックしたときの処理
+      //     console.log("内側をクリック")
+      //   }
+    }
+
+    //クリックイベントを設定
+    document.addEventListener("click", hundleClickOutside)
+
+    //クリーンアップ関数
+    return () => {
+      //コンポーネントがアンマウント、再レンダリングされたときにクリックイベントを削除
+      document.removeEventListener("click", hundleClickOutside)
+    }
+  }, [insideRef])
+  return (
+    <ModalWrapper>
+      <div className="overlay">
+        <div className="modalContent" ref={insideRef}>
+          {props.component}
+        </div>
+      </div>
+    </ModalWrapper>
+  )
+}
+
+export default Modal
+
+const ModalWrapper = styled.div`
+  & .overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    z-index: 10000;
+    justify-content: center;
+  }
+  & .modalContent {
+    outline: 3px solid #ff0000;
+    outline-offset: -3.35px;
+    background-color: #fff;
+    padding: 10px;
+    border-radius: 3px;
+    box-shadow: 0 10px 25px 0 rgba(0, 0, 0, 0.5);
+  }
+`
+```
+
+このModal.tsxは，引数にとったコンポーネントをモーダルウィンドウ上に表示するものだ．
+だから，モーダルとして表示したいコンポーネントを渡してやればいい．
+
+以下に，書籍を選択して，モーダルを表示するまでのコンポーネントを追加，修正する．
+
 
