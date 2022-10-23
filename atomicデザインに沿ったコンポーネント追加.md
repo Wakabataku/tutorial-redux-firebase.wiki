@@ -1,14 +1,14 @@
 # atomicデザインとは
 
-簡単にかくと，基本的にatoms, molecules, organisms, templates, pagesに沿ってコンポーネントを作成していくという開発・設計方針．
-習うより慣れろがというチュートリアルなので，さっそく作ります．
+atomicデザインとは，基本的にatoms, molecules, organisms, templates, pagesに沿ってコンポーネントを作成していくという開発・設計方針．
+習うより慣れろがというチュートリアルなので，さっそく作ろう．
 
 # organisms/BookSearchFormの追加とボタンの作成
 
 　作りたい機能とデザインを持ったコンポーネントがatomicのどれにあたるか悩んだらorganismsとしてつくることをおすすめする．
 organismsなら，そこから細かくしたり，上位となるtemplatesに格上げしたり，あとから融通が利きやすい．ということで，今回も書籍を検索するコンポーネントをorganismsで作り，その後分割していくという方針をとる．
 
-　src/components/organisms/BookSearchForm.tsxをCtrl + Qでエクスプローラを開きつつ，選びつつ，任意のフォルダを選んで，F1キーでnew folder, new fileからフォルダとファイル作成すること．
+　src/components/organisms/BookSearchForm.tsxをCtrl + Qでエクスプローラを開きつつ，選びつつ，任意のフォルダを選んで，F1キーでnew folder, new fileからフォルダとファイル作成する．
 
 ```
 BookSearchForm.tsx
@@ -583,8 +583,8 @@ export default InputForm
 ```
 
 違いは，el_submitBtnを追加して，デザインをInputFormWrapper内で規定したことだ．
-この中身の書き方とかは，自分も調べながらなので，正直教えることは難しい．
-「css 色の変え方」とか「css 横並びのさせ方」などの毎回ググりながらやっていることのが現状．
+この中身の書き方とかは，自分も調べながらなので，正直教えることは厳しい．
+「css 色の変え方」とか「css 横並びのさせ方」などの毎回ググりながらやっているのが現状．かなしみ．
 
 以上を確認出来たら，`.el_submitBtn`のcursor以外は削除しよう．
 同じようにSearchFormも引数にクラス名をとれるようにする．
