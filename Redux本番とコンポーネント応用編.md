@@ -457,6 +457,272 @@ const ModalWrapper = styled.div`
 このModal.tsxは，引数にとったコンポーネントをモーダルウィンドウ上に表示するものだ．
 だから，モーダルとして表示したいコンポーネントを渡してやればいい．
 
-以下に，書籍を選択して，モーダルを表示するまでのコンポーネントを追加，修正する．
+以下に，書籍を選択して，モーダルを表示するコンポーネントを追加，修正する．
 
+Modal.tsxに渡すコンポーネントであるsrc/components/molecules/BookModal.tsxを追加する．そして，BookResults.tsxとBokMedia.tsxを修正する．
+
+正直，わからないと思うので，まずは書き写して，結果を確認してみるといいかも．
+
+```
+BookModal.tsx
+
+import React from "react"
+import styled from "styled-components"
+
+import Button from "../atoms/Button"
+
+const BookModal: React.FC<{
+  props: {
+    bookIcon: JSX.Element
+  }
+}> = ({ props }) => {
+  const onClickSubmit = () => {
+    alert("（仮）書籍を登録しました。")
+    console.log("submit!!")
+  }
+  return (
+    <BookModalWrapper>
+      <div className="el_bookModal">{props.bookIcon}</div>
+      <div className="el_submitBtnWrapper">
+        <Button
+          props={{
+            onClick: () => onClickSubmit(),
+            text: "登録",
+            className: "el_submitBtn",
+          }}
+        />
+      </div>
+    </BookModalWrapper>
+  )
+}
+
+export default BookModal
+
+const BookModalWrapper = styled.div`
+  & {
+    .el_bookModal {
+      padding: 30px;
+    }
+    .el_submitBtnWrapper {
+      margin: 0 auto;
+      width: fit-content;
+      cursor: pointer;
+      padding-bottom: 20px;
+    }
+    .el_submitBtn {
+      padding: 5px 10px;
+    }
+  }
+`
+```
+
+```
+BookResults.tsx
+
+import React, { useState, useEffect } from "react"
+import styled from "styled-components"
+import { useAppSelector } from "../../store/store"
+
+import BookMedia from "../molecules/BookMedia"
+import BookModal from "../molecules/BookModal"
+import Modal from "../atoms/Modal"
+
+const BookResults: React.FC = () => {
+  const books = useAppSelector((state) => state.book.books)
+  // books.itemsからidを取り除いたvolumeInfoだけを抜き出すことができる
+  // そのため，volumeInfoはVolumeInfo[]型である
+  const volumeInfo = books.items.map((item) => item.volumeInfo)
+
+  // Modalを表示するためには2つの状態を管理する必要がある
+  // 表示するモーダルの内容を決定する状態[modal]
+  const [modal, setModal] = useState<JSX.Element | false>(false)
+  // そもそもモーダルを表示するかどうかの判断を担う状態[isModal]
+  const [isModal, setIsModal] = useState<JSX.Element | false>(false)
+
+  // 書籍が選択されたときに[modal]に表示すべきコンポーネントを設定する
+  const onClickInMedia = (props: { imgUrl: string; title: string }) => {
+    return setModal(
+      <BookModal
+        props={{
+          bookIcon: (
+            <div className="el_bookModalImgWrapper">
+              <img src={props.imgUrl} />
+              <p>{props.title}</p>
+            </div>
+          ),
+        }}
+      />
+    )
+  }
+
+  // useEffectは，特定の状態を監視して，変化があれば画面を再表示させる命令を出す関数
+  // ここでは最後に書かれている[modal]を対象としている
+  // []と空白にすると画面が表示されたときに一度だけ関数を実行するという意味になる
+  useEffect(() => {
+    // useEffectは最初に画面が表示されたときにも実行される
+    // もちろん最初は何も選択されていないため，実行してほしくない
+    // だから，useStateでmodalは初期値falseを与えて，下記構文で初回は実行させないようにしている
+    // if(!modal)は，modalが何か値を持っていたらfalse, nullやfalseのときは逆にtrueになってif後が実行される
+    if (!modal) return
+    // modalがセットされたら，isModalをセットする
+    // これにより，isModalがtrue判定となり，{isModal ? isModal : <></>}の左側isModalが表示される
+    setIsModal(
+      <Modal
+        props={{
+          component: modal,
+          // モーダルの外側をクリックしたら，setIsModalを使用して，isModalをfalseにする
+          // これにより，isModalがfalseになり，{isModal ? isModal : <></>}の右側が表示される．つまり，何も表示されない
+          onClickOutArea: () => setIsModal(false),
+        }}
+      />
+    )
+    // このmodalを監視している
+    // クリックされると，setModal()でmodalが更新されるため，useEffectが発火する
+  }, [modal])
+
+  return (
+    <BookResultsWrapper>
+      {/* こいつがモーダルを表示するかしないかを決めている */}
+      {isModal ? isModal : <></>}
+      {/* volumeInfoは配列なので，mapで一つ一つにアクセスし，それぞれのvolumeInfoを<BookMedia>に渡している */}
+      {volumeInfo.map((item, index) => {
+        // Google APIから送られてくるvolumeInfoにはimageLinksのない書籍もあるため，その場合にはNo Imageの画像を出力するように設定
+        const imgUrl =
+          // imageLinksプロパティがvolumeInfoに含まれていれば,そのままvolumeInfo.imageLinks.thumbnailを表示し，
+          // 含まれていなければ，No Imageが保存されているURLを使って，No Image画像を表示する
+          "imageLinks" in item
+            ? item.imageLinks.thumbnail
+            : "https://drive.google.com/uc?id=1zuqJ4kYNcO5dijGJO8GHOszGBLhjUxdo&.png"
+        return (
+          <div key={index} className="el_bookMediaWrapper">
+            <BookMedia
+              props={{
+                volumeInfo: item,
+                imgUrl: imgUrl,
+                // BookMediaにonClick関数を渡して，モーダルを表示できるようにする
+                onClick: () =>
+                  onClickInMedia({ imgUrl: imgUrl, title: item.title }),
+              }}
+            />
+          </div>
+        )
+      })}
+    </BookResultsWrapper>
+  )
+}
+
+export default BookResults
+
+const BookResultsWrapper = styled.div`
+  & {
+    .el_bookModalImgWrapper {
+      & > img {
+        display: block;
+        max-width: 100px;
+        margin: 0 auto;
+      }
+    }
+  }
+`
+```
+
+```
+BookMedia.tsx
+
+import React from "react"
+import styled from "styled-components"
+
+import { VolumeInfo } from "../../store/bookSlice"
+import BookInfo from "../atoms/BookInfo"
+import Button from "../atoms/Button"
+
+const BookMedia: React.FC<{
+  props: {
+    volumeInfo: VolumeInfo
+    imgUrl: string
+    onClick: () => void
+  }
+}> = ({ props }) => {
+  return (
+    <BookMediaWrapper>
+      <div className="el_bookMedia">
+        <div className="el_bookImgWrapper">
+          <img src={props.imgUrl} />
+        </div>
+        <div className="el_bookList">
+          {/* 書籍の詳細を表示するatomsコンポーネント */}
+          <BookInfo
+            props={{
+              volumeInfo: props.volumeInfo,
+            }}
+          />
+          <div className="el_bookMediaSubmitBtnWrapper">
+            <Button
+              props={{
+                text: "登録",
+                onClick: () => props.onClick(),
+                className: "el_bookMediaSubmitBtn",
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    </BookMediaWrapper>
+  )
+}
+
+export default BookMedia
+
+const BookMediaWrapper = styled.div`
+  & {
+    .el_bookMedia {
+      width: 100%;
+      margin: 0 -100%;
+      border-top: 1px solid #ddd;
+      padding: 40px 100%;
+    }
+    .el_bookImgWrapper {
+      & > img {
+        max-width: 150px;
+      }
+      display: inline-block;
+      width: fit-content;
+      padding-right: 80px;
+    }
+    .el_bookList {
+      display: inline-block;
+      vertical-align: top;
+      max-width: 50%;
+    }
+    .el_bookMediaSubmitBtn {
+      cursor: pointer;
+      background-color: #ea5549;
+      border: 1px solid #ea5549;
+      & > a {
+        color: #fff;
+        font-weight: 900;
+        font-size: 16px;
+      }
+    }
+    .el_bookMediaSubmitBtnWrapper {
+      display: inline-block;
+      padding: 30px 0px;
+    }
+  }
+`
+```
+
+はい．モーダルの操作は難しい．うまくいけば，下記のように登録ボタンを押すと周囲が暗くなって選んだ書籍が出てくるはず．
+そして，暗いところをクリックすると元の画面に戻って，登録をクリックするとアラートが出る．
+実際は，登録をクリックするとデータベースに追加される仕様だが，まだサーバー側を作っていないため，これでよし．
+
+![modal](https://drive.google.com/uc?id=11y54oDk3sFGRNqTbhxIwO_QRV_7jTy58&.png)
+
+今回は少し複雑なので，下記画像を反時計回りから見てほしい．
+
+ここで，重要なことが，modalはモーダルウィンドウに表示するコンポーネントをセットする仕事をしていて，isModalはモーダルウィンドウを表示するかしないかを決めているということ．処理の流れとしては，modalがセットされて，useEffectが検知し，モーダルウィンドウが表示される．その後，モーダルウィンドウの外側をクリックすると，isModalがfalseになって，モーダルが消える．ただし，この状態でも，modalは依然として，消えたモーダルウィンドウの中身を保持している．次，他の登録ボタンをクリックすると，別の書籍のモーダルウィンドウの中身がセットされる．また，それをuseEffectが検知するという流れ．
+
+![モーダル処理の流れ](https://drive.google.com/uc?id=1irEV2sA6K5fE0m2jDkE8yuS1BqRg0UVS&.png)
+
+# 最後にスタイルを整えて完了
 
