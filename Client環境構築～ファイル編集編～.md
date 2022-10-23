@@ -174,6 +174,6 @@ firebase.json
 ![firebase hosting](https://drive.google.com/uc?id=1flTa2zkttmS2ug2YSzvG-lRzEYIzx_lq&.png)
 
 
-次，[Client側のコード](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/Client%E5%81%B4%E3%81%AE%E3%82%B3%E3%83%BC%E3%83%89)
+次，[storeの追加とコンポーネント微追加](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/store%E3%81%AE%E8%BF%BD%E5%8A%A0%E3%81%A8%E3%82%B3%E3%83%B3%E3%83%9D%E3%83%BC%E3%83%8D%E3%83%B3%E3%83%88%E5%BE%AE%E8%BF%BD%E5%8A%A0)
 
 
