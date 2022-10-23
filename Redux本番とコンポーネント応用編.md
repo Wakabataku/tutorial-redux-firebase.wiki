@@ -1,18 +1,18 @@
 # Client側の山場
 
 このページでは，アプリからGoogleのBooks APIというサービスにアクセスして，その結果をweb上で表示するというザ・webアプリという点を習得する．
-また，それにともないReduxのstore操作などを行うため，まずはReduxという動きについて10分くらい調べてみよう．おそらくイメージはつかないし，意味も分からないと思うが，一度目を通すだけでも，全然違う．ただ．1時間も2時間も調べなくてよい．絶対，使った方が早いので．
+また，それにともないReduxのstore操作などを行うため，まずはReduxという動きについて10分くらい調べてみよう．おそらくイメージはつかないし，意味も分からないと思うが，一度目を通すだけでも，全然違う．ただ．1時間も2時間も調べなくて大丈夫．絶対，使った方が早いので．
 
-簡単に，以下に本ページでつくる機能についての図を載せたので，目を通そう．
+簡単に，下記は本ページでつくる機能の図．適宜，解説時に引用するから今は．ざっくりを見れば大丈夫．
 
 ![Redux01](https://drive.google.com/uc?id=1xPPsNaE_SAuWDdAaEgdN5GM9N30lkTod&.png)
 
-ちなみにAPIとはApplication Programming Interfaceの略で，プログラミングするときに便利なアプリとの接点みたいな意味と解釈している．詳しいことは自分も知らないです．
+ちなみにAPIとはApplication Programming Interfaceの略で，プログラミングするときに便利なアプリとの接点みたいな意味と解釈しているが，詳しいことは自分も知らないです．
 
 
 # storeの更新
 
-storeの変数を更新する機能を追加する．src/lib/getBooksRequest.tsを追加するのと，storeを修正する．
+storeの変数を更新する機能を追加する．そのために，src/lib/getBooksRequest.tsを追加するのと，storeを修正する．
 
 ```
 getBooksRequest.ts
@@ -137,6 +137,8 @@ export const bookSlice = createSlice({
       // エラーメッセージを初期化
       state.error.e_message = undefined
       state.error.status = false
+      // 現在の検索結果を初期化
+      Object.assign(state.books, { items: [] })
     })
 
     // 成功時
@@ -148,8 +150,8 @@ export const bookSlice = createSlice({
       (state, action: PayloadAction<{ item: BookItem[] }>) => {
         // 成功したためloadingはfalseに
         state.loading = false
-        // 成功したデータを現在のstoreの状態にaction.payloadで更新をかけている
-        state.books = Object.assign({}, state.books, action.payload)
+        // 現在のstoreの状態に成功したデータをaction.payloadを用いて更新をかけている
+        Object.assign(state.books, action.payload)
       }
     )
   },
@@ -158,7 +160,7 @@ export const bookSlice = createSlice({
 export default bookSlice.reducer
 ```
 
-今回作成したところは，先ほどの図でいうと下記になる．
+今回作成したところは，先ほどの図で示すと下記になる．
 
 ![Redux02](https://drive.google.com/uc?id=1DoHC6Hv-MwRHEiNJES1zcydWcstoUlZE&.png)
 
