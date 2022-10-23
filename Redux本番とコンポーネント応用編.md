@@ -991,5 +991,15 @@ export const useGetElementProperty = <T extends HTMLElement>(
 おそらく，もっと賢いやり方があるかもしれないけど，手っ取り早く実現する方法が，わからなかったため妥協．
 結局，行っていることは下図に示した．
 
+![三項演算子3つ](https://drive.google.com/uc?id=18jO_aJP_roRLrpaZt6x52FKzaRPo9N_J&.png)
+
+![条件分岐](https://drive.google.com/uc?id=16juOQNJvO9x1Z0kaIqHQqBxnEUBPAEyU&.png)
+
+まずは，「条件1?条件2?A:B:C」の意味だが，条件1がtrueのとき条件2を評価してtrue, falseでAかBを決定し，条件1がfalseならCになるということを意味している．今回は，この条件式をreturn内の{}を使って評価することで，表示するコンポーネントを分岐させている．
+
+具体的に見ていくと，クラス名readMoreが"el_readMoreならば，条件descriptionHeight(概要部高さ)とmaxDespHeight(最大許容高さ)を評価する．クラス名readMoreが" "(空)ならば，問答無用で「閉じる」を表示する．クラス名readMoreは初期値"el_readMore"であることに注意すると，図のような分岐となる．el_readMoreは概要部を145pxに収める機能が下のcss部で規定されているため，el_readMoreがつき，最大許容高さを超えているということは，概要部が145pxに収納され<Button/>が表示される（true, true)．el_readMoreがついていても，最大許容高さが145px以内であれば，何も表示されず，高さも超えていないため，見た目の変化はない(true, false)．el_readMoreが付かない場合は，概要部がすでに展開されていることをあらわしているため，「閉じる」を選択する(false, true or false)．
+
+以上で，「続きを見る」，「閉じる」ボタンの作成部分が完了．
 
 
+# 最後にスタイルを整えて，終了
