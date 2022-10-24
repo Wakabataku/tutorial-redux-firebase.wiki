@@ -364,6 +364,7 @@ const BookInfoWrapper = styled.div``
 ```
 
 この状態で，`npm run start`して，localhostに接続し，キーワード検索すると，下記のような画面になると思う．
+[ここまでのソースコード．](https://github.com/Wakabataku/tutorial-progress/releases/tag/v1.0)
 
 ![BookResults](https://drive.google.com/uc?id=1GWToYfB-OHSa1k6xmU4S516mRzqvpy92&.png)
 
@@ -722,6 +723,8 @@ const BookMediaWrapper = styled.div`
 
 ここで，重要なことが，modalはモーダルウィンドウに表示するコンポーネントをセットする仕事をしていて，isModalはモーダルウィンドウを表示するかしないかを決めているということ．処理の流れとしては，modalがセットされて，useEffectが検知し，モーダルウィンドウが表示される．その後，モーダルウィンドウの外側をクリックすると，isModalがfalseになって，モーダルが消える．ただし，この状態でも，modalは依然として，消えたモーダルウィンドウの中身を保持している．次，他の登録ボタンをクリックすると，別の書籍のモーダルウィンドウの中身がセットされる．また，それをuseEffectが検知するという流れ．
 
+[ここまでのコード](https://github.com/Wakabataku/tutorial-progress/releases/tag/v1.1)
+
 ![モーダル処理の流れ](https://drive.google.com/uc?id=1irEV2sA6K5fE0m2jDkE8yuS1BqRg0UVS&.png)
 
 # 「続きを読む」の追加
@@ -1000,6 +1003,7 @@ export const useGetElementProperty = <T extends HTMLElement>(
 具体的に見ていくと，クラス名readMoreが"el_readMoreならば，条件descriptionHeight(概要部高さ)とmaxDespHeight(最大許容高さ)を評価する．クラス名readMoreが" "(空)ならば，問答無用で「閉じる」を表示する．クラス名readMoreは初期値"el_readMore"であることに注意すると，図のような分岐となる．el_readMoreは概要部を145pxに収める機能が下のcss部で規定されているため，el_readMoreがつき，最大許容高さを超えているということは，概要部が145pxに収納され<Button/>が表示される（true, true)．el_readMoreがついていても，最大許容高さが145px以内であれば，何も表示されず，高さも超えていないため，見た目の変化はない(true, false)．el_readMoreが付かない場合は，概要部がすでに展開されていることをあらわしているため，「閉じる」を選択する(false, true or false)．
 
 以上で，「続きを見る」，「閉じる」ボタンの作成部分が完了．
+[ここまでのコード](https://github.com/Wakabataku/tutorial-progress/releases/tag/v1.2)
 
 
 # 最後にスタイルを整えて，終了
@@ -1090,3 +1094,4 @@ export default InputForm
 ```
 
 以上，お疲れさまでした!!
+[ここまでのコード](https://github.com/Wakabataku/tutorial-progress/releases/tag/v1.3)
