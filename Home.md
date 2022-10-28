@@ -9,3 +9,6 @@
 [4. atomicデザインに沿ったコンポーネント追加](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/atomic%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3%E3%81%AB%E6%B2%BF%E3%81%A3%E3%81%9F%E3%82%B3%E3%83%B3%E3%83%9D%E3%83%BC%E3%83%8D%E3%83%B3%E3%83%88%E8%BF%BD%E5%8A%A0)
 
 [5. Redux本番とコンポーネント応用編](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/Redux%E6%9C%AC%E7%95%AA%E3%81%A8%E3%82%B3%E3%83%B3%E3%83%9D%E3%83%BC%E3%83%8D%E3%83%B3%E3%83%88%E5%BF%9C%E7%94%A8%E7%B7%A8)
+
+[6. ログイン処理](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E5%87%A6%E7%90%86)
+
