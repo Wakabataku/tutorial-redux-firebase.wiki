@@ -12,3 +12,4 @@
 
 [6. ログイン処理](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E5%87%A6%E7%90%86)
 
+[7. 書籍の登録](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/%E6%9B%B8%E7%B1%8D%E3%81%AE%E7%99%BB%E9%8C%B2)
