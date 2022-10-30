@@ -2,7 +2,7 @@
 
 ## package.jsonの編集とインストール
 
-package.jsonのdepenciesとdevDepencies，esLintIgnoreを下記コードで上書き
+package.jsonのdepenciesとdevDepenciesを下記コードで上書き
 
 ```
 "dependencies": {
@@ -47,10 +47,7 @@ package.jsonのdepenciesとdevDepencies，esLintIgnoreを下記コードで上�
     "stylelint-config-styled-components": "^0.1.1",
     "stylelint-prettier": "^2.0.0",
     "stylelint-processor-styled-components": "^1.10.0"
-  },
-  "eslintIgnore": [
-    "/jest.config.js"
-  ]
+  }
 ```
 
 その後，下記コマンド実行
