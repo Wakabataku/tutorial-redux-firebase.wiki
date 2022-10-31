@@ -16,7 +16,7 @@ npm i node-jose
 installは，iで省略できる．
 
 
-その後，秘密鍵と公開鍵を作成するための，app.pyを作成する．
+その後，秘密鍵と公開鍵を作成するための，app.pyを作成する．コピペでよい．
 
 ```
 app.py
@@ -43,7 +43,7 @@ vscodeのターミナルで`python app.py`と打ち込み，公開鍵と秘密�
 
 公開鍵の登録が完了すると，kidが発行されたことがわかる．次に，このkidと秘密鍵を用いて，JWTを生成する．このJWTを用いて，Messaging API用のチャネルアクセストークンを発行することで，メッセージのやり取りが可能になる．
 
-それでは，createJWT.jsを作成する．
+それでは，createJWT.jsを作成する．コピペでよいが，空白のパラメーターであったりするところは，適宜入力．
 
 ```
 createJWT.js
@@ -92,6 +92,90 @@ jose.JWS.createSign(
   });
 ```
 
+作成終わったら，`node createJWT.js`でjavascriptファイルを実行できる．createJWTを実行すると，数字とアルファベットの羅列が出てくる．これがJWTである．
 
-それでは，さっそくfunctions/src/functions/sendMessage.tsを作成する．
+次に，下記コマンドをターミナルで打ち込み実行して，チャネルアクセストークンを作成する．詳しくは，[LINE Developersのチャネルアクセストークン発行](https://developers.line.biz/ja/reference/messaging-api/#issue-channel-access-token-v2-1)にある．
 
+```
+curl -v -X POST https://api.line.me/oauth2/v2.1/token \
+-H 'Content-Type: application/x-www-form-urlencoded' \
+--data-urlencode 'grant_type=client_credentials' \
+--data-urlencode 'client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer' \
+--data-urlencode 'client_assertion={JWT}'
+```
+
+成功すると，access_tokenなどのデータが表示されると思うので，大事に保管しておこう．ちなみに，期限は30日なので，延長したい場合は再度行う必要がある．LINEメッセージ送信時には，このチャネルアクセストークンが必要なので，割と面倒．
+
+
+# メッセージ送信関数の作成
+書籍がデータベースに登録されたら，Lineのアカウントにメッセージを送信する機能をつくる．ちなみにだが，メッセージを送信できるアカウントは公式アカウントを友達登録しているアカウントのみである．そのため，Lineログイン時に特定の公式アカウントをフォローさせる機能がONになっているか確認しよう．まず．[LINE Developers](https://developers.line.biz/ja/)のコンソールにいき，LINEログインのチャネル基本設定タブにいく．そこで，下記画像のように，リンクされたボットに今回の公式アカウントが登録されているか見ることができる．登録されていなければ，選択して，登録しよう．
+
+[!リンクされたボット](https://drive.google.com/file/d/1SfrGhV0AcwM9fDA599iEYTC7C2cNAKEp/view?usp=sharing)
+
+
+以上の確認がとれたら，さっそくfunctions/src/functions/sendMessage.tsを作成と，.env，index.tsの修正を行う．
+
+```
+sendMessage.ts
+
+import * as functions from "firebase-functions"
+import * as line from "@line/bot-sdk"
+import { TextMessage } from "@line/bot-sdk/dist"
+
+import { FsBook } from "../types"
+
+export const sendMessage = functions
+  .region("asia-northeast1")
+  .firestore.document("users/{sub}/books/{bid}")
+  .onCreate(async (snap, context) => {
+    const book = snap.data() as FsBook
+    const sub = context.params.sub
+
+    console.log(book.title)
+    console.log(sub)
+
+    const client = new line.Client({
+      channelAccessToken: process.env.LINEBOT_ACCESSTOKEN,
+    })
+
+    const message: TextMessage = {
+      type: "text",
+      text: "書籍：" + book.title + "を登録しました。",
+    }
+
+    await client.pushMessage(sub, message)
+    return
+  })
+```
+
+```
+index.ts
+
+import * as functions from "firebase-functions"
+import * as admin from "firebase-admin"
+admin.initializeApp(functions.config().firebase)
+
+// loginFuncのimport
+import { loginFunc } from "./functions/loginFunc"
+import { setBook } from "./functions/setBook"
+import { sendMessage } from "./functions/sendMessage"
+
+// firestoreデータベースの作成
+export const db = admin.firestore()
+// undefinedは登録しない設定
+db.settings({ ignoreUndefinedProperties: true })
+
+// index.ts上でexportした関数が，実際にクラウドサーバーにアップロードされる
+export const login = loginFunc
+export const set = setBook
+export const send = sendMessage
+```
+
+```
+.env
+
+// 先ほど作成したアクセストークンを入れる
+LINEBOT_ACCESSTOKEN=""
+```
+
+sendMessageについて簡単に説明すると，初めのonCreateは，firestoreのデータの追加を監視する関数で，データが追加されたときに実行される．監視先はusersコレクションの任意のドキュメントIDである{sub}のbooksコレクションの任意の{bid}となっている．追加されたデータはsnap.data()で取り出すことができ，context.paramasから追加されたドキュメントIDを取得できる．今回は，userIDをとってきて，LINEメッセージを送信している．メッセージ送信関数などのLINE
