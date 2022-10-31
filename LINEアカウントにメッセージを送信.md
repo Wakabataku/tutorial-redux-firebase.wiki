@@ -178,4 +178,10 @@ export const send = sendMessage
 LINEBOT_ACCESSTOKEN=""
 ```
 
-sendMessageについて簡単に説明すると，初めのonCreateは，firestoreのデータの追加を監視する関数で，データが追加されたときに実行される．監視先はusersコレクションの任意のドキュメントIDである{sub}のbooksコレクションの任意の{bid}となっている．追加されたデータはsnap.data()で取り出すことができ，context.paramasから追加されたドキュメントIDを取得できる．今回は，userIDをとってきて，LINEメッセージを送信している．メッセージ送信関数などのLINE
+sendMessageについて簡単に説明すると，初めのonCreateは，firestoreのデータの追加を監視する関数で，データが追加されたときに実行される．監視先はusersコレクションの任意のドキュメントIDである{sub}のbooksコレクションの任意の{bid}となっている．追加されたデータはsnap.data()で取り出すことができ，context.paramasから追加されたドキュメントIDを取得できる．今回は，userIDとなるsubをとってきて，LINEメッセージを送信している．
+
+メッセージ送信関数のclient.〇〇は様々あるため，深く説明しないが，簡単にかくとチャネルアクセストークンを引数として渡されたclientは個人やグループなどに対して，メッセージの送信を送ることができるという類のものだ．
+
+[ここまでのコード](https://github.com/Wakabataku/tutorial-progress/releases/tag/v1.7)
+
+次，
