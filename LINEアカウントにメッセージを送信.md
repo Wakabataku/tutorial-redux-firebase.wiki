@@ -184,4 +184,4 @@ sendMessageについて簡単に説明すると，初めのonCreateは，firesto
 
 [ここまでのコード](https://github.com/Wakabataku/tutorial-progress/releases/tag/v1.7)
 
-次，
+次，[9. データベースに登録した書籍の確認と削除](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%E3%81%AB%E7%99%BB%E9%8C%B2%E3%81%97%E3%81%9F%E6%9B%B8%E7%B1%8D%E3%81%AE%E7%A2%BA%E8%AA%8D%E3%81%A8%E5%89%8A%E9%99%A4)
