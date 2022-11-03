@@ -15,3 +15,5 @@
 [7. 書籍の登録](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/%E6%9B%B8%E7%B1%8D%E3%81%AE%E7%99%BB%E9%8C%B2)
 
 [8. LINEアカウントにメッセージを送信](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/LINE%E3%82%A2%E3%82%AB%E3%82%A6%E3%83%B3%E3%83%88%E3%81%AB%E3%83%A1%E3%83%83%E3%82%BB%E3%83%BC%E3%82%B8%E3%82%92%E9%80%81%E4%BF%A1)
+
+[9. データベースに登録した書籍の確認と削除](https://github.com/Wakabataku/tutorial-redux-firebase/wiki/%E3%83%87%E3%83%BC%E3%82%BF%E3%83%99%E3%83%BC%E3%82%B9%E3%81%AB%E7%99%BB%E9%8C%B2%E3%81%97%E3%81%9F%E6%9B%B8%E7%B1%8D%E3%81%AE%E7%A2%BA%E8%AA%8D%E3%81%A8%E5%89%8A%E9%99%A4)
